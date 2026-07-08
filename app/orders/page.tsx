@@ -93,6 +93,44 @@ export default function OrdersPage() {
 
   const hasPhotos = (o: Order) => o.photo_front_url || o.photo_back_url || o.photo_side_url;
 
+  const handleCopyTailorCard = async (order: Order) => {
+    let text = `✂️ *FOR TAILOR*\n`;
+    text += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+    text += `👔 *Garment:* ${order.garment_type.toUpperCase()}\n\n`;
+
+    if (order.measurements && Object.keys(order.measurements).length > 0) {
+      text += `📏 *MEASUREMENTS:*\n━━━━━━━━━━━━━━━━━━━━\n`;
+      Object.entries(order.measurements).forEach(([key, val]) => {
+        text += `• ${key}: ${val}\n`;
+      });
+      text += `\n`;
+    }
+
+    const photos = [];
+    if (order.photo_front_url) photos.push(`• Front View: ${order.photo_front_url}`);
+    if (order.photo_back_url)  photos.push(`• Back View: ${order.photo_back_url}`);
+    if (order.photo_side_url)  photos.push(`• Side View: ${order.photo_side_url}`);
+
+    if (photos.length > 0) {
+      text += `📸 *BODY PHOTOS:*\n━━━━━━━━━━━━━━━━━━━━\n`;
+      text += photos.join('\n') + `\n\n`;
+    }
+
+    if (order.special_instructions) {
+      text += `📝 *SPECIAL INSTRUCTIONS:*\n━━━━━━━━━━━━━━━━━━━━\n${order.special_instructions}\n`;
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setMsg('✅ Tailor Card copied to clipboard!');
+      setTimeout(() => setMsg(''), 4000);
+    } catch (err) {
+      console.error('Failed to copy text:', err);
+      setMsg('❌ Failed to copy to clipboard. Please retry.');
+      setTimeout(() => setMsg(''), 4000);
+    }
+  };
+
   return (
     <>
       <div className="page-header">
@@ -213,6 +251,13 @@ export default function OrdersPage() {
 
               {/* Actions */}
               <div className="order-actions">
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={() => handleCopyTailorCard(order)}
+                  style={{ marginRight: 'auto' }}
+                >
+                  ✂️ Copy Tailor Card
+                </button>
                 {hasPhotos(order) && (
                   <button
                     id={`delete-photos-${order.id}`}
