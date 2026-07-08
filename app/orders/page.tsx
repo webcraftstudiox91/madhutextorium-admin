@@ -37,14 +37,6 @@ export default function OrdersPage() {
   const [expandedMeasurements, setExpandedMeasurements] = useState<Record<string, boolean>>({});
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
 
-  const parseFabric = (val: string) => {
-    const match = val?.match(/^(.*?)\s*\((https?:\/\/.*?)\)$/);
-    if (match) {
-      return { name: match[1], url: match[2] };
-    }
-    return { name: val, url: null };
-  };
-
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) router.push('/login');
@@ -142,26 +134,27 @@ export default function OrdersPage() {
 
               {/* Order Details */}
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-                {order.fabric_preference && (() => {
-                  const parsed = parseFabric(order.fabric_preference);
-                  return (
-                    <div style={{
-                      display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)',
-                      border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
-                      padding: '4px 10px', fontSize: '0.8rem', color: 'var(--text-dim)'
-                    }}>
-                      {parsed.url && (
+                {order.fabric_preference && (
+                  <div style={{
+                    display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)',
+                    border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
+                    padding: '4px 10px', fontSize: '0.8rem', color: 'var(--text-dim)'
+                  }}>
+                    {order.fabric_preference.startsWith('http') ? (
+                      <>
                         <img
-                          src={parsed.url}
-                          alt={parsed.name}
+                          src={order.fabric_preference}
+                          alt="Selected Fabric"
                           style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid var(--border)', cursor: 'zoom-in' }}
-                          onClick={() => setLightboxImg(parsed.url)}
+                          onClick={() => setLightboxImg(order.fabric_preference)}
                         />
-                      )}
-                      <span>🧵 <strong>Fabric:</strong> {parsed.name}</span>
-                    </div>
-                  );
-                })()}
+                        <span>🧵 <strong>Fabric:</strong> Swatch</span>
+                      </>
+                    ) : (
+                      <span>🧵 <strong>Fabric:</strong> {order.fabric_preference}</span>
+                    )}
+                  </div>
+                )}
                 {order.color_preference && (
                   <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 12px', fontSize: '0.8rem', color: 'var(--text-dim)' }}>
                     🎨 <strong>Colour:</strong> {order.color_preference}

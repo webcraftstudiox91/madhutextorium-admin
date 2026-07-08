@@ -89,76 +89,83 @@ function SwatchGrid({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* Existing swatches from DB */}
       {existing.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {existing.map(sw => (
-            <div key={sw.id} style={{
-              display: 'flex', alignItems: 'center', gap: 12,
-              padding: '10px 14px',
-              background: sw.is_visible ? 'var(--bg)' : 'rgba(239,68,68,0.04)',
-              border: `1px solid ${sw.is_visible ? 'var(--border)' : 'rgba(239,68,68,0.2)'}`,
-              borderRadius: 'var(--radius-sm)',
-              transition: 'all 0.2s',
-            }}>
-              {/* Thumbnail */}
-              <div style={{ position: 'relative', flexShrink: 0 }}>
-                <img src={sw.image} alt={sw.name}
-                  style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 6, border: '1px solid var(--border)', opacity: sw.is_visible ? 1 : 0.35, transition: 'opacity 0.2s', cursor: 'zoom-in' }}
+        <div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Uploaded Swatches ({existing.length})</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: 10 }}>
+            {existing.map(sw => (
+              <div key={sw.id} style={{
+                position: 'relative',
+                aspectRatio: '1',
+                borderRadius: 'var(--radius-sm)',
+                overflow: 'hidden',
+                border: `2px solid ${sw.is_visible ? 'var(--border)' : 'rgba(239,68,68,0.3)'}`,
+                background: 'var(--bg)',
+                transition: 'all 0.2s',
+              }}>
+                <img src={sw.image} alt="Swatch"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: sw.is_visible ? 1 : 0.35, cursor: 'zoom-in' }}
                   onClick={() => onZoom(sw.image)}
                 />
-                {!sw.is_visible && (
-                  <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.4)', borderRadius: 6, fontSize: '1rem', pointerEvents: 'none' }}>🚫</div>
-                )}
+                
+                {/* Visibility indicator toggle overlay */}
+                <button
+                  onClick={() => onToggleVisible(sw)}
+                  style={{
+                    position: 'absolute', bottom: 4, left: 4,
+                    width: 24, height: 24, borderRadius: '50%',
+                    background: sw.is_visible ? 'var(--success-bg)' : 'var(--danger-bg)',
+                    color: sw.is_visible ? 'var(--success)' : 'var(--danger)',
+                    border: '1px solid var(--border)', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem'
+                  }}
+                  title={sw.is_visible ? 'Hide swatch' : 'Show swatch'}
+                >
+                  {sw.is_visible ? '👁' : '🚫'}
+                </button>
+
+                {/* Delete button overlay */}
+                <button
+                  onClick={() => onDeleteExisting(sw)}
+                  style={{
+                    position: 'absolute', bottom: 4, right: 4,
+                    width: 24, height: 24, borderRadius: '50%',
+                    background: 'var(--danger-bg)',
+                    color: 'var(--danger)',
+                    border: '1px solid var(--border)', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem'
+                  }}
+                  title="Delete permanently"
+                >
+                  🗑️
+                </button>
               </div>
-
-              {/* Name */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sw.name}</div>
-                <div style={{ fontSize: '0.72rem', marginTop: 2, color: sw.is_visible ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>
-                  {sw.is_visible ? '👁 Visible on site' : '🚫 Hidden from customers'}
-                </div>
-              </div>
-
-              {/* Toggle */}
-              <button
-                title={sw.is_visible ? 'Hide from customers' : 'Make visible'}
-                onClick={() => onToggleVisible(sw)}
-                className="btn btn-sm"
-                style={{
-                  background: sw.is_visible ? 'var(--success-bg)' : 'var(--danger-bg)',
-                  color: sw.is_visible ? 'var(--success)' : 'var(--danger)',
-                  border: `1px solid ${sw.is_visible ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`,
-                  minWidth: 90, justifyContent: 'center',
-                }}
-              >
-                {sw.is_visible ? '👁 Visible' : '🚫 Hidden'}
-              </button>
-
-              {/* Delete button */}
-              <button
-                title="Delete permanently from database and R2"
-                onClick={() => onDeleteExisting(sw)}
-                className="btn btn-danger btn-sm"
-                style={{ flexShrink: 0 }}
-              >
-                🗑️
-              </button>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
 
       {/* Queued (pending upload) */}
       {queued.length > 0 && (
         <div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--accent)', fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.08em' }}>⏳ Queued for upload on Save</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px,1fr))', gap: 8 }}>
+          <div style={{ fontSize: '0.72rem', color: 'var(--accent)', fontWeight: 600, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>⏳ Queued for upload on Save ({queued.length})</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: 10 }}>
             {queued.map((q, i) => (
-              <div key={i} style={{ position: 'relative', aspectRatio: '1', borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px dashed var(--accent)', background: 'var(--bg)', cursor: 'zoom-in' }}
-                onClick={() => onZoom(q.preview)}
-              >
-                <img src={q.preview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                <button onClick={(e) => { e.stopPropagation(); onRemoveQueued(i); }}
-                  style={{ position: 'absolute', top: 3, right: 3, width: 18, height: 18, borderRadius: '50%', background: 'var(--danger)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
+              <div key={i} style={{ position: 'relative', aspectRatio: '1', borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px dashed var(--accent)', background: 'var(--bg)' }}>
+                <img src={q.preview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', cursor: 'zoom-in' }}
+                  onClick={() => onZoom(q.preview)}
+                />
+                <button onClick={() => onRemoveQueued(i)}
+                  style={{
+                    position: 'absolute', top: 4, right: 4,
+                    width: 20, height: 20, borderRadius: '50%',
+                    background: 'var(--danger)', color: '#fff',
+                    border: 'none', cursor: 'pointer', fontSize: 10,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center'
+                  }}
+                  title="Remove from queue"
+                >
+                  ✕
+                </button>
               </div>
             ))}
           </div>
@@ -169,10 +176,10 @@ function SwatchGrid({
       <div>
         <input type="file" accept="image/*" multiple style={{ display: 'none' }} id="pick-swatches"
           onChange={e => e.target.files && onAddFiles(e.target.files)} />
-        <label htmlFor="pick-swatches" className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
+        <label htmlFor="pick-swatches" className="btn btn-outline btn-sm" style={{ cursor: 'pointer', width: '100%', justifyContent: 'center', padding: '12px' }}>
           {uploading
             ? <><div className="spinner" style={{ width: 13, height: 13 }} /> Uploading…</>
-            : '📁 Add Swatch Images'}
+            : '📁 Add Swatch Images (Select Multiple)'}
         </label>
       </div>
 
