@@ -40,6 +40,7 @@ export default async function DashboardPage() {
     { href: '/products', icon: '➕', label: 'Add New Product', desc: 'Upload images & create a product listing' },
     { href: '/categories', icon: '🗂️', label: 'Add Category', desc: 'Create a new garment category' },
     { href: '/orders', icon: '📋', label: 'View Orders', desc: 'Manage customer customization requests' },
+    { href: '/home-image', icon: '🖼️', label: 'Change Home Background', desc: 'Upload new hero images for light/dark themes' },
   ];
 
   return (

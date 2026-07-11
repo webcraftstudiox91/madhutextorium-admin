@@ -11,6 +11,7 @@ const NAV = [
   { href: '/products',    icon: '👔', label: 'Products' },
   { href: '/categories',  icon: '🗂️',  label: 'Categories' },
   { href: '/orders',      icon: '📋', label: 'Customer Orders' },
+  { href: '/home-image',  icon: '🖼️', label: 'Home Background' },
 ];
 
 export default function Sidebar() {
