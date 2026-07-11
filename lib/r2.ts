@@ -1,4 +1,4 @@
-import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, DeleteObjectCommand, CopyObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 
@@ -37,4 +37,28 @@ export function toR2Url(path: string) {
   if (!path) return '';
   if (path.startsWith('http')) return path;
   return `${R2_PUBLIC}${path}`;
+}
+
+/**
+ * Copy a file within the same R2 bucket (server-side, no re-upload needed).
+ * Used to restore a default image back to its active path.
+ */
+export async function copyInR2(sourceKey: string, destKey: string) {
+  await r2.send(
+    new CopyObjectCommand({
+      Bucket: BUCKET,
+      CopySource: `${BUCKET}/${sourceKey}`,
+      Key: destKey,
+    })
+  );
+}
+
+/**
+ * Save the current active image as the permanent default
+ * (copies activeKey → defaults/activeKey).
+ */
+export async function saveAsDefault(activeKey: string) {
+  const defaultKey = `images/defaults/${activeKey.replace('images/', '')}`;
+  await copyInR2(activeKey, defaultKey);
+  return defaultKey;
 }
