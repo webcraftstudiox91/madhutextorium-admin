@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 
@@ -44,9 +44,6 @@ interface SlotState {
   resetting: boolean;
   resetStatus: "idle" | "resetting" | "success" | "error";
   resetMsg: string;
-  savingDefault: boolean;
-  saveDefaultStatus: "idle" | "saving" | "success" | "error";
-  saveDefaultMsg: string;
 }
 
 const defaultSlotState = (): SlotState => ({
@@ -57,9 +54,6 @@ const defaultSlotState = (): SlotState => ({
   resetting: false,
   resetStatus: "idle",
   resetMsg: "",
-  savingDefault: false,
-  saveDefaultStatus: "idle",
-  saveDefaultMsg: "",
 });
 
 const INITIAL: Record<SlotId, SlotState> = {
@@ -180,38 +174,8 @@ export default function HomeImagePage() {
     }
   };
 
-  // ── Save current image as the new permanent default ──────────────────────────
-  const handleSaveDefault = async (id: SlotId) => {
-    if (!confirm(`Save the current ACTIVE image as the new permanent default for this slot?\n\nThis replaces the old default — use only when you are sure the current image should become the new baseline.`)) return;
-    patch(id, {
-      savingDefault: true,
-      saveDefaultStatus: "saving",
-      saveDefaultMsg: "Saving as default...",
-    });
-    try {
-      const res = await fetch("/api/save-default-hero", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slotId: id }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Save failed");
-      patch(id, {
-        savingDefault: false,
-        saveDefaultStatus: "success",
-        saveDefaultMsg: "✅ Current image saved as the new default!",
-      });
-    } catch (err) {
-      patch(id, {
-        savingDefault: false,
-        saveDefaultStatus: "error",
-        saveDefaultMsg: `❌ ${err instanceof Error ? err.message : "Save failed"}`,
-      });
-    }
-  };
-
   const busy = (id: SlotId) =>
-    states[id].uploading || states[id].resetting || states[id].savingDefault;
+    states[id].uploading || states[id].resetting;
 
   return (
     <>
@@ -233,9 +197,9 @@ export default function HomeImagePage() {
             The website shows <strong>4 hero background images</strong> — one for each combination of
             theme (Dark / Light) and device (Desktop / Mobile). You can replace any of them with a
             festival or seasonal image at any time.<br /><br />
-            <strong>🔒 Default images</strong> are permanently saved in a separate location and are
-            never overwritten by uploads. Clicking <strong>Reset</strong> on any slot copies the
-            stored default back as the active image instantly — no re-upload needed.
+            <strong>🔒 Default images</strong> are permanently stored inside our database as baseline files.
+            Clicking <strong>Reset</strong> on any slot removes the uploaded festival image and restores
+            the active default background instantly.
           </p>
         </div>
       </div>
@@ -303,7 +267,6 @@ export default function HomeImagePage() {
           const emojiChar = slot.emoji === "sun" ? "☀️" : "🌙";
           const isUploading = s.uploadStatus === "uploading";
           const isResetting = s.resetStatus === "resetting";
-          const isSaving = s.saveDefaultStatus === "saving";
           const isBusy = busy(slot.id);
 
           return (
@@ -432,33 +395,6 @@ export default function HomeImagePage() {
                   >
                     {isResetting ? "⏳ Resetting..." : "↩️ Reset to Default"}
                   </button>
-
-                  {/* Save current as new default */}
-                  <button
-                    onClick={() => handleSaveDefault(slot.id)}
-                    disabled={isBusy}
-                    title="Save the current active image as the new permanent default"
-                    style={{
-                      flex: 1,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                      padding: "9px 14px",
-                      borderRadius: 8,
-                      border: "1px solid var(--border)",
-                      background: "var(--bg-soft)",
-                      color: "var(--text-muted)",
-                      fontSize: "0.82rem",
-                      fontWeight: 600,
-                      cursor: isBusy ? "not-allowed" : "pointer",
-                      opacity: isBusy ? 0.6 : 1,
-                      transition: "all 0.2s",
-                      minWidth: 0,
-                    }}
-                  >
-                    {isSaving ? "⏳ Saving..." : "🔒 Save as Default"}
-                  </button>
                 </div>
 
                 {/* Reset status */}
@@ -473,38 +409,10 @@ export default function HomeImagePage() {
                     {s.resetMsg}
                   </p>
                 )}
-
-                {/* Save-default status */}
-                {s.saveDefaultMsg && (
-                  <p
-                    style={{
-                      marginTop: s.resetMsg ? 2 : 8,
-                      fontSize: "0.8rem",
-                      color: s.saveDefaultStatus === "success" ? "#10b981" : "#ef4444",
-                    }}
-                  >
-                    {s.saveDefaultMsg}
-                  </p>
-                )}
               </div>
             </div>
           );
         })}
-      </div>
-
-      {/* ── Footer guidance ── */}
-      <div
-        className="card"
-        style={{ marginTop: 24, borderColor: "rgba(245,158,11,0.25)", background: "rgba(245,158,11,0.04)" }}
-      >
-        <div className="card-body">
-          <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.7, margin: 0 }}>
-            <strong style={{ color: "#f59e0b" }}>📌 First-time setup:</strong> If you have not saved defaults yet, upload
-            your current/original images using the upload area above, then click{" "}
-            <strong>"🔒 Save as Default"</strong> for each slot. This creates permanent backups.
-            After that, any future festival uploads can be reset instantly at any time.
-          </p>
-        </div>
       </div>
     </>
   );
