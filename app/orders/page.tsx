@@ -98,6 +98,21 @@ export default function OrdersPage() {
     text += `━━━━━━━━━━━━━━━━━━━━\n\n`;
     text += `👔 *Garment:* ${order.garment_type.toUpperCase()}\n\n`;
 
+    if (order.fabric_preference) {
+      text += `🧵 *Fabric:* ${order.fabric_preference}\n\n`;
+    }
+
+    const stylePrefs = (order.style_preferences || {}) as Record<string, any>;
+    if (stylePrefs.addon_shirt_fabric) {
+      text += `🧵 *Shirt Fabric:* ${stylePrefs.addon_shirt_fabric}\n\n`;
+    }
+    if (stylePrefs.addon_kurti_fabric) {
+      text += `🧵 *Kurti Fabric:* ${stylePrefs.addon_kurti_fabric}\n\n`;
+    }
+    if (stylePrefs.addon_pyjama_fabric) {
+      text += `🧵 *Pyjama Fabric:* ${stylePrefs.addon_pyjama_fabric}\n\n`;
+    }
+
     if (order.measurements && Object.keys(order.measurements).length > 0) {
       text += `📏 *MEASUREMENTS:*\n━━━━━━━━━━━━━━━━━━━━\n`;
       Object.entries(order.measurements).forEach(([key, val]) => {
@@ -193,6 +208,82 @@ export default function OrdersPage() {
                     )}
                   </div>
                 )}
+                {(() => {
+                  const stylePrefs = (order.style_preferences || {}) as Record<string, any>;
+                  const addOnShirtFabric = stylePrefs.addon_shirt_fabric;
+                  const addOnKurtiFabric = stylePrefs.addon_kurti_fabric;
+                  const addOnPyjamaFabric = stylePrefs.addon_pyjama_fabric;
+
+                  if (!addOnShirtFabric && !addOnKurtiFabric && !addOnPyjamaFabric) return null;
+
+                  return (
+                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', width: '100%', marginTop: 4, marginBottom: 4 }}>
+                      {addOnShirtFabric && (
+                        <div style={{
+                          display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)',
+                          border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
+                          padding: '4px 10px', fontSize: '0.8rem', color: 'var(--text-dim)'
+                        }}>
+                          {String(addOnShirtFabric).startsWith('http') ? (
+                            <>
+                              <img
+                                src={String(addOnShirtFabric)}
+                                alt="Shirt Fabric"
+                                style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid var(--border)', cursor: 'zoom-in' }}
+                                onClick={() => setLightboxImg(String(addOnShirtFabric))}
+                              />
+                              <span>🧵 <strong>Shirt Fabric:</strong> Swatch</span>
+                            </>
+                          ) : (
+                            <span>🧵 <strong>Shirt Fabric:</strong> {String(addOnShirtFabric)}</span>
+                          )}
+                        </div>
+                      )}
+                      {addOnKurtiFabric && (
+                        <div style={{
+                          display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)',
+                          border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
+                          padding: '4px 10px', fontSize: '0.8rem', color: 'var(--text-dim)'
+                        }}>
+                          {String(addOnKurtiFabric).startsWith('http') ? (
+                            <>
+                              <img
+                                src={String(addOnKurtiFabric)}
+                                alt="Kurti Fabric"
+                                style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid var(--border)', cursor: 'zoom-in' }}
+                                onClick={() => setLightboxImg(String(addOnKurtiFabric))}
+                              />
+                              <span>🧵 <strong>Kurti Fabric:</strong> Swatch</span>
+                            </>
+                          ) : (
+                            <span>🧵 <strong>Kurti Fabric:</strong> {String(addOnKurtiFabric)}</span>
+                          )}
+                        </div>
+                      )}
+                      {addOnPyjamaFabric && (
+                        <div style={{
+                          display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)',
+                          border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
+                          padding: '4px 10px', fontSize: '0.8rem', color: 'var(--text-dim)'
+                        }}>
+                          {String(addOnPyjamaFabric).startsWith('http') ? (
+                            <>
+                              <img
+                                src={String(addOnPyjamaFabric)}
+                                alt="Pyjama Fabric"
+                                style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid var(--border)', cursor: 'zoom-in' }}
+                                onClick={() => setLightboxImg(String(addOnPyjamaFabric))}
+                              />
+                              <span>🧵 <strong>Pyjama Fabric:</strong> Swatch</span>
+                            </>
+                          ) : (
+                            <span>🧵 <strong>Pyjama Fabric:</strong> {String(addOnPyjamaFabric)}</span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
                 {order.color_preference && (
                   <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 12px', fontSize: '0.8rem', color: 'var(--text-dim)' }}>
                     🎨 <strong>Colour:</strong> {order.color_preference}
