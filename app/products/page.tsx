@@ -245,8 +245,21 @@ export default function ProductsPage() {
     setEditProduct(p);
     setForm({ name: p.name, category: p.category, description: p.description || '', is_top_seller: p.is_top_seller, image: p.image || '', image_fav: p.image_fav || '', sketch_image: p.sketch_image || '' });
     setSwatchQueue([]);
-    const { data } = await supabase.from('fabric_swatches').select('*').eq('product_id', p.id);
-    setSwatchItems(data || []);
+    
+    // Fetch product IDs in the same category
+    const { data: catProducts } = await supabase.from('products').select('id').eq('category', p.category);
+    const catIds = (catProducts || []).map(cp => cp.id);
+    
+    // Fetch fabric swatches from all products belonging to this category
+    const { data } = await supabase.from('fabric_swatches').select('*').in('product_id', catIds);
+    
+    // Deduplicate by swatch image URL
+    const swatchMap = new Map();
+    (data || []).forEach(sw => {
+      swatchMap.set(sw.image.trim().toLowerCase(), sw);
+    });
+    
+    setSwatchItems(Array.from(swatchMap.values()));
     setShowModal(true);
   }
 
