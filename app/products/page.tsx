@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { compressImage } from '@/lib/compressImage';
 
-const CATEGORIES_LIST = ['Suits','Shirts','Pants','Modi Coat','Jodhpuri','Sherwani','Blazers','Kurta','Indo Western'];
+const CATEGORIES_LIST = ['Suits','Shirts','Pants','Modi Coat','Jodhpuri','Sherwani','Blazers','Kurta'];
 
 type Product = {
   id: string; name: string; category: string;
